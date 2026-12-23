@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>書き順テスト</title>
+<meta name="description" content="漢字の線をタップして答える、5問の書き順テスト。">
+<meta property="og:title" content="書き順テスト　5問中、何問わかる？">
+<meta property="og:description" content="漢字の線をタップして答えるだけ。30秒で終わります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yutakodama1124.github.io/kakijun/">
+<meta property="og:image" content="https://yutakodama1124.github.io/kakijun/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
+<style>
+:root{--board:#24523f;--deep:#1b4031;--chalk:#f6f4ea;--ink:#25231f;--red:#d8372f;--line:#efb9ae;--sun:#f3c14b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--board);color:var(--chalk);font:16px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;min-height:100%;margin:auto;padding:14px 18px 22px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+h1,h2{font-family:"Klee One","Hiragino Maru Gothic ProN",sans-serif;font-weight:600;line-height:1.25;margin:0}
+h1{font-size:18px}
+h2{font-size:clamp(27px,8vw,36px);text-align:center;margin:12px 0 14px;text-wrap:balance}
+button,.btn{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%}
+button:focus-visible,.btn:focus-visible,path:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#lang{width:auto;min-height:44px;background:none;color:var(--chalk);font-weight:400;text-decoration:underline;padding:4px 0 4px 14px}
+.main{background:var(--sun);color:var(--ink)}
+.quiet{background:var(--deep);color:var(--chalk)}
+#paper{background:#fff;border-radius:6px;width:100%;max-width:min(100%,58vh);margin:0 auto;aspect-ratio:1;touch-action:manipulation;cursor:pointer;display:block}
+#paper .s{fill:none;stroke:var(--ink);stroke-width:5.4;stroke-linecap:round;stroke-linejoin:round}
+#paper .dim{stroke:#d9d6cd}
+#paper .good{stroke:var(--red)}
+#paper .bad{stroke:#7e9bb5}
+#paper .n{font:700 6px sans-serif;fill:var(--red)}
+#dots{display:flex;gap:7px;justify-content:center;margin:12px 0 0}
+#dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--chalk);opacity:.55}
+#dots .o{background:var(--chalk);opacity:1}#dots .x{opacity:1;background:linear-gradient(45deg,transparent 42%,var(--chalk) 42% 58%,transparent 58%)}
+#note{min-height:58px;text-align:center;margin:10px 0;font-weight:700}
+#note small{display:block;font-weight:400}
+#next[hidden]{display:block;visibility:hidden}
+#end{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#end[hidden],#quiz[hidden]{display:none}
+#score{font:600 clamp(80px,26vw,124px)/1 "Klee One",sans-serif}
+#score span{font-size:.36em}
+#row{display:flex;justify-content:center;gap:6px;font:600 32px/1.2 "Klee One",sans-serif}
+#row b{font-weight:600;padding-bottom:4px;border-bottom:4px solid var(--sun)}#row .miss{opacity:.6;border-color:transparent}
+.app{display:flex;gap:14px;align-items:center;text-align:left;background:var(--chalk);color:var(--ink);border-radius:14px;padding:14px;margin-top:10px;text-decoration:none}
+.app img{width:60px;height:60px;border-radius:14px;flex:none}
+.app strong,.app span{display:block}.app span{font-size:14px;line-height:1.5}
+footer{margin-top:auto;padding-top:18px;font-size:13px;text-align:center;opacity:.85}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="name">書き順テスト</h1><button id="lang" type="button">English</button></header>
+<section id="quiz">
+<h2 id="q" aria-live="polite"></h2>
+<svg id="paper" viewBox="0 0 109 109"></svg>
+<div id="dots" aria-hidden="true"></div>
+<p id="note" aria-live="polite"></p>
+<button id="next" class="main" type="button" hidden></button>
+</section>
+<section id="end" hidden>
+<div id="score"></div>
+<div id="row"></div>
+<a id="share" class="btn main" target="_blank" rel="noopener"></a>
+<button id="again" class="quiet" type="button"></button>
+<a class="app" href="https://apps.apple.com/app/id6824243540"><img src="icon.png" alt=""><div><strong id="appname"></strong><span id="apptext"></span></div></a>
+</section>
+<footer><span id="std"></span><br>Stroke data <a href="https://kanjivg.tagaini.net">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></footer>
+</main>
+<script>
+{
+const D={"右": ["M53.5,21.5c0.62,1.12,0.69,2.23,0.25,4C49.62,42,39.5,61,25.25,74.25", "M13,42.15c1.9,0.56,5.9,0.52,7.79,0.34c23.41-2.24,49.76-5.74,67.67-6.3c3.24-0.1,6.45,0.31,9.17,0.81", "M41.75,66.5c0.75,0.75,1.35,1.93,1.54,2.95c0.94,5,2.38,16.66,3.07,22.76c0.24,2.15,0.39,2.8,0.39,3.54", "M43.25,68c5.25-0.5,29.75-3.25,37-3.75c1.75-0.12,3.24,1.52,3,2.75c-1,5.12-3.38,18-4.5,23.25", "M47,93.25c5.79-0.2,19.51-1.58,28.25-2.23c2.21-0.17,4.18-0.27,5.75-0.27"], "左": ["M20.75,40.17c2.95,0.49,5.68,0.29,8.64-0.05c14.5-1.68,29.75-4.47,47.22-5.96c2.83-0.24,5.87-0.58,8.64,0.26", "M55.48,12.5c0.27,1.57,0.21,4.18-0.29,5.93C46.59,48.64,32.07,74.14,11.25,91", "M43.25,64.59c1.25,0.29,2.38,0.29,3.86,0.17c4.86-0.37,17.91-2.17,26.92-3.77c1.88-0.33,3.97-0.5,5.97-0.11", "M58.54,66.75c1.04,1.04,1.91,2.62,1.91,4.03c0,6.84,0.04,13.22,0.04,18.72", "M28.5,92.25c2.76,0.84,5.92,0.51,8.75,0.34c14.54-0.9,32.08-2.65,48.13-3.26c3.25-0.12,6.38-0.17,9.49,0.93"], "上": ["M52.31,15.88c1.15,1.15,2.01,3.12,2.01,5.12c0,0.82-0.22,63.62-0.25,64.63", "M58,44.75c7-0.62,14.25-2.5,17.75-3c1.38-0.2,3.5-0.38,4.75,0", "M13.38,88.28c3.6,1.15,7.45,0.62,11.13,0.34c16.23-1.23,41.16-2.66,60.24-2.92c3.65-0.05,7.47-0.32,11,0.82"], "必": ["M40.5,24.5c2,6.12,6.65,13.65,7.75,7.36", "M69.62,24.88c0.13,1.56-0.22,3.02-0.77,5.26c-3.24,13.24-18.84,45.88-46.29,61.08", "M31,44.5c9.62,23,21.12,42.5,47,43.44c10.24,0.37,7.75-3.89,3.5-9.35", "M17.75,51.81c-0.5,8.44-1.63,14.44-3.75,21.69", "M84.25,44.88c4.49,3.51,9.38,10.38,11.5,17.54"], "飛": ["M29.75,20.75c1.75,0.38,3.47,0.54,5.18,0.32c10.79-1.38,22.63-3.15,29.59-4.61c2.03-0.42,3.9-0.07,3.48,2.54c-3.25,20.5,7.88,27.25,20.25,30.5c5.4,1.42,5.75,0.75,5.25-6.5", "M82.53,16.64c0.02,0.2,0.04,0.51-0.04,0.79c-0.47,1.66-3.2,5.31-6.94,7.54", "M75.89,30.33c3.32,1.44,8.59,5.9,9.42,8.13", "M49.87,25.75c1.06,1.06,1.46,2.5,1.46,3.75c0,0.87,0.02,42.99,0.03,59.88c0,2.89,0,5.05,0,6.12", "M38.5,30.88c0,0.8-0.39,1.6-1.06,2.57c-2.96,4.22-7.56,8.81-13.69,12.81", "M34.02,41.89c0.73,0.86,1.25,2.17,1.18,3.8C34.5,62.38,33,77.12,22.06,90.22", "M16.5,58.75c2.5,0.75,4.85,0.52,6.78,0.19C36.01,56.73,51,52.75,63.45,48.68c3.22-1.05,4.25,0.07,3.9,3.44c-2.73,26.63,5.85,34.96,21.9,41.38c5,2,6,0.88,5-6.5", "M83.28,56.14c0.02,0.2,0.05,0.51-0.05,0.79c-0.56,1.66-3.78,5.3-8.18,7.54", "M76,70.88c3.29,1.52,8.49,6.23,9.31,8.59"], "九": ["M41.88,14.38c1,1.38,1.5,3.25,1.5,5.12c0,40.13-9.12,57.5-28.5,68.75", "M13.5,45.75c2.88,0.85,5.78,0.05,8.58-0.66c8.47-2.14,39.88-9.79,40.92-9.84c2.5-0.12,4.75,0.5,4.25,4.75c-0.5,4.25-5.5,20.75-7,32.5c-2.23,17.46,2,19.37,18.21,19.37c13.79,0,19.01-1.07,19.27-10.12"], "万": ["M14.38,24.73c2.3,0.54,6.52,0.78,8.81,0.54c21.57-2.27,44.44-5.64,64.9-5.98c3.83-0.06,6.12,0.26,8.04,0.53", "M51,41.5c1.45,0.7,3.19,1.43,5.19,1.74c7.31,1.14,17.05,1.94,22.64,1.5c4.64-0.37,6.38,1.08,5.17,4.73C77.88,68,72.75,78.75,63.87,90.4c-7.6,9.97-10.12,3.22-12.62,0.2", "M51.75,25.5c0.5,2,0.22,3.78-0.21,5.89C48.95,43.8,34.75,73.38,13.56,87.97"], "成": ["M25.9,31.5c0.99,0.99,1.24,2.38,1.24,3.74c0,18.01-2.39,42.26-15.08,56.97", "M27.5,33.7c2.12,0.68,5.54,0.04,8.37-0.26c9.61-1.04,30.55-3.41,42.77-4.41c3.06-0.25,5.85-0.38,8.86,0.26", "M27.5,56.26c6.88-1.01,16.84-3.16,18.88-3.27c2.37-0.12,3.59,1.18,3.23,3.67c-0.35,2.48-2.34,19.81-7.55,26.56c-1.56,2.03-4.39,0.14-5.79-1.34", "M56,10.5c2.35,2.61,2.42,4.92,2.84,8.38C62.62,50.38,68,73,91.45,92.7c5.73,4.81,5.5,0.78,4.69-7.24", "M82.98,45.14c0.27,1.36,0.21,2.71-0.16,4.2C80.5,58.62,71,77.5,55.06,89.47", "M75.25,11.75c2.94,1.6,7.63,5.26,9,8"], "田": ["M18.25,27.48c1.2,1.2,2.11,2.68,2.28,3.95C22,42.25,23.52,62.11,24.81,80c0.17,2.4,0.34,3.75,0.49,6", "M20.85,29.29c8.52-0.54,50.04-3.17,61.58-4.05c4.84-0.37,7.32,2.01,7.04,5.63c-0.69,8.8-2.83,30.69-3.99,46.64c-0.18,2.44-0.34,4.75-0.47,6.86", "M53.25,29c0.88,0.88,1.19,2.12,1.19,3.5c0,9.52,0.31,46.37,0.31,47.25", "M24,55.5c5.75-0.5,55.12-3.25,62.5-3.5", "M25.98,83.07c14.77-0.82,39.39-2.07,58.18-2.83"], "医": ["M 17.88,20.29 c 1.91,0.51 5.41,0.64 7.31,0.51 17.69,-1.18 38.69,-3.05 58.21,-3.51 3.18,-0.08 5.08,0.25 6.67,0.5", "M 48.05,26.75 c 0.04,0.48 0.07,1.24 -0.07,1.93 -0.85,4.08 -6.22,14.11 -11.57,17.82", "M 47.12,38.02 c 1.17,0.28 3.33,0.41 4.48,0.28 6.77,-0.8 13.54,-1.92 21.98,-3.32 1.9,-0.32 3.64,-0.32 4.61,-0.18", "M 32.39,56.74 c 2.47,0.48 5.17,0.4 7.67,0.17 10.06,-0.92 26.6,-2.98 38.22,-3.8 2.76,-0.19 5.72,-0.24 8.33,0.07", "M 57.92,40.43 c 0.58,1.07 0.81,2.39 0.81,3.53 C 58.75,61.25 52.25,74 36.06,81.18", "M 61.03,60.17 C 66.83499,67.883722 79.23773,77.927914 87.25,81", "M 21.83,21.46 c 0.67,1.54 1,3.26 1,5.79 0,14.77 -0.33,47 -1.5,60.48 -0.26,3 1.01,3.97 2.81,3.8 16.11,-1.53 44.49,-2.91 60.2,-2.56 3.32,0.07 6.12,0.24 8.17,0.71"]};
+// character, stroke asked, Japanese answer, English answer
+const sets=[[
+["右",1,"左はらいから書く","It starts with the sweep to the left"],
+["左",1,"横棒から書く。「右」とは逆","It starts with the flat line, unlike 右"],
+["上",1,"たて棒から書く","It starts with the tall line"],
+["必",1,"上の点から書く。「心」からではない","It starts with the top dot"],
+["飛",4,"まんなかのたて棒が4画目","The tall middle line is the 4th stroke"]
+],[
+["九",1,"左はらいから書く","It starts with the sweep to the left"],
+["田",3,"中のたて棒が先、横棒はあと","Inside the box, the tall line comes before the flat one"],
+["万",3,"左はらいが最後","The sweep to the left comes last"],
+["成",1,"左はらいから書く","It starts with the sweep to the left"],
+["医",7,"左下をかこむ線が最後","The line that closes the left and bottom comes last"]
+]];
+const T={
+ja:{name:"書き順テスト",lang:"English",q:(c,n)=>`「${c}」の${n}画目は？`,tap:"線をタップしてね",ok:"正解！",no:n=>`おしい。赤い線が${n}画目`,next:"つぎへ",last:"結果を見る",of:n=>`/${n}問`,share:"Xで結果をシェア",again:["べつの5問に挑戦","もう一度やる"],
+post:(s,n)=>`書き順テスト、${n}問中${s}問だった。\n「必」と「飛」、自信ある？\n`,post2:(s,n)=>`書き順テスト、${n}問中${s}問だった。\n「成」と「医」、自信ある？\n`,appname:"もじしば",apptext:"小学校で習う漢字1,026字の書き順を、なぞって練習できる無料アプリ。高校生が作りました。",std:"答えは学校で習う一般的な書き順です。ほかの書き順がある字もあります。"},
+en:{name:"Stroke order quiz",lang:"日本語",q:(c,n)=>`Which is stroke ${n} of ${c}?`,tap:"Tap a line",ok:"Correct!",no:n=>`Not quite. Stroke ${n} is in red`,next:"Next",last:"See my score",of:n=>`/${n}`,share:"Share my score on X",again:["Try 5 more","Play again"],
+post:(s,n)=>`I got ${s} out of ${n} on this kanji stroke order quiz.\nHow about you?\n`,appname:"MojiShiba",apptext:"A free app for tracing kana and 1,026 kanji in the right order. Made by a high school student.",std:"Answers follow the order usually taught in Japanese schools. Some characters have other accepted orders."}};
+T.en.post2=T.en.post;
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg",still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const URL_="https://yutakodama1124.github.io/kakijun/";
+let L=(navigator.language||"ja").startsWith("ja")?"ja":"en",set=0,i=0,res=[],picked=0,run=0;
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const paths=()=>[...$("paper").querySelectorAll(".s")];
+function words(){
+ const t=T[L],[c,n,ja,en]=sets[set][Math.min(i,4)];
+ document.documentElement.lang=L;document.title=$("name").textContent=t.name;$("lang").textContent=t.lang;$("std").textContent=t.std;
+ $("q").textContent=t.q(c,n);$("paper").setAttribute("aria-label",t.q(c,n));
+ const note=$("note");note.textContent=picked?(picked===n?t.ok:t.no(n)):t.tap;
+ if(picked){const s=document.createElement("small");s.textContent=L==="ja"?ja:en;note.append(s)}
+ $("next").textContent=i===4?t.last:t.next;
+ $("dots").innerHTML=sets[set].map((_,k)=>`<i class="${res[k]===undefined?"":res[k]?"o":"x"}"></i>`).join("");
+ if(!$("end").hidden){
+  const s=res.filter(Boolean).length;
+  $("score").innerHTML=s+`<span>${t.of(5)}</span>`;
+  $("row").innerHTML=sets[set].map((q,k)=>`<b class="${res[k]?"":"miss"}">${q[0]}</b>`).join("");
+  $("share").textContent=t.share;
+  $("share").href="https://x.com/intent/post?text="+encodeURIComponent((set?t.post2:t.post)(s,5))+"&url="+encodeURIComponent(URL_);
+  $("again").textContent=t.again[set];$("appname").textContent=t.appname;$("apptext").textContent=t.apptext;
+ }
+}
+function show(){
+ run++;picked=0;const p=$("paper");p.innerHTML="";
+ p.append(el("path",{d:"M54.5 0V109M0 54.5H109",stroke:"#efb9ae","stroke-width":.6,"stroke-dasharray":"2.4 2",fill:"none"}));
+ D[sets[set][i][0]].forEach((d,k)=>{const s=el("path",{d,class:"s",tabindex:0,role:"button","aria-label":String.fromCharCode(65+k)});
+  s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k+1)}};p.append(s)});
+ $("next").hidden=true;$("quiz").hidden=false;$("end").hidden=true;words();
+}
+$("paper").onclick=e=>{
+ if(picked)return;
+ const p=$("paper"),r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*109,y=(e.clientY-r.top)/r.height*109;
+ let best=1e9,at=0;
+ paths().forEach((s,k)=>{const n=s.getTotalLength();for(let a=0;a<=n;a+=1){const q=s.getPointAtLength(a),d=Math.hypot(q.x-x,q.y-y);if(d<best){best=d;at=k+1}}});
+ if(best<9)pick(at);
+};
+async function pick(k){
+ if(picked)return;picked=k;const n=sets[set][i][1],me=run,ps=paths();res[i]=k===n;
+ if(k!==n)ps[k-1].classList.add("bad");ps[n-1].classList.add("good");
+ $("next").hidden=false;words();$("next").focus({preventScroll:true});
+ if(still)return;
+ await new Promise(r=>setTimeout(r,1100));if(me!==run)return;
+ // Then write the whole character in order, once.
+ ps.forEach(s=>s.setAttribute("class","s dim"));
+ for(let j=0;j<ps.length;j++){
+  const s=ps[j].cloneNode();s.setAttribute("class",j===n-1?"s good":"s");s.removeAttribute("tabindex");s.removeAttribute("role");
+  const len=ps[j].getTotalLength();s.style.strokeDasharray=len+" 200";$("paper").append(s);
+  await s.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:160+len*4,easing:"ease-in-out"}).finished;
+  if(me!==run)return;
+ }
+}
+$("next").onclick=()=>{if(i<4){i++;show()}else{run++;$("quiz").hidden=true;$("end").hidden=false;words();scrollTo(0,0)}};
+$("again").onclick=()=>{set=1-set;i=0;res=[];show()};
+$("lang").onclick=()=>{L=L==="ja"?"en":"ja";words()};
+show();
+}
+</script>
+</body>
+</html>
